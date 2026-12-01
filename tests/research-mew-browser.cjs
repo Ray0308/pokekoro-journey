@@ -27,6 +27,7 @@ const server = spawn('python', ['-m', 'http.server', '8900', '--bind', '127.0.0.
       p.on('pageerror', (e) => errors.push(e.message));
       await p.goto(process.env.PUBLIC_URL || 'http://127.0.0.1:8900');
       await p.waitForFunction(() => $('#boot-screen').hidden);
+      await p.waitForFunction(() => !!window.PokekoroDebug);
       await p.evaluate(() => {
         state.opening.stage = 'complete';
         state.party = [1, 4, 7];
@@ -59,6 +60,7 @@ const server = spawn('python', ['-m', 'http.server', '8900', '--bind', '127.0.0.
       // Mid-effect reload restores the committed 6->1 roll, with no extra deadline cost.
       await p.reload();
       await p.waitForFunction(() => $('#boot-screen').hidden);
+      await p.waitForFunction(() => !!window.PokekoroDebug);
       await p.evaluate(() => document.dispatchEvent(new CustomEvent('title:start')));
       assert.equal(await p.evaluate(() => JSON.stringify(state.research.active.pending)), pending);
       await p.locator('#research-resume').tap();
