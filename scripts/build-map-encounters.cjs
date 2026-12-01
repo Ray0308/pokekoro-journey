@@ -42,31 +42,76 @@ const metadata = JSON.parse(read('data/pokemon.json')).pokemon;
 const categories = {};
 for (const mon of game.mons) {
   const names = metadata[mon.id - 1].types;
-  const category = rules.categoryPriority.find(([, types]) =>
-    types.some((t) => names.includes(t)),
-  )?.[0];
-  if (!category) throw Error('Unclassified ' + mon.id);
-  categories[mon.id] = category;
+  const matches = rules.categoryPriority
+    .filter(([, types]) => types.some((t) => names.includes(t)))
+    .map(([category]) => category);
+  if (!matches.length) throw Error('Unclassified ' + mon.id);
+  categories[mon.id] = matches;
   stage(mon.id);
 }
 const pools = {};
 for (const id of game.order) {
   const rule = rules.maps[id];
   if (!rule) throw Error('Missing map rule ' + id);
-  pools[id] = game.normal
-    .filter((n) => {
-      const mon = game.mons[n - 1];
-      const total = Object.values(mon.stats).reduce((a, b) => a + b, 0);
-      return (
-        (rule.categories.includes(categories[n]) || rule.seeds.includes(n)) &&
-        stages[n] <= rule.maxStage &&
-        (rule.maxBST === null || total <= rule.maxBST)
+  const shares = rule.categoryWeights;
+  const allowed = new Set([...rule.categories, 'visitors']);
+  if (
+    !shares ||
+    Object.values(shares).reduce((a, b) => a + b, 0) !== 100 ||
+    Object.entries(shares).some(
+      ([key, value]) => !allowed.has(key) || !Number.isFinite(value) || value <= 0,
+    )
+  )
+    throw Error('Invalid habitat shares: ' + id);
+  const candidates = game.normal.filter((n) => {
+    const mon = game.mons[n - 1],
+      total = Object.values(mon.stats).reduce((a, b) => a + b, 0);
+    return (
+      (categories[n].some((category) => rule.categories.includes(category)) ||
+        rule.seeds.includes(n)) &&
+      stages[n] <= rule.maxStage &&
+      (rule.maxBST === null || total <= rule.maxBST)
+    );
+  });
+  const base = (n) =>
+    rules.stageWeights[stages[n]] * (rule.seeds.includes(n) ? rules.seedMultiplier : 1);
+  const groups = Object.entries(shares)
+    .map(([category, share]) => {
+      const members = candidates.filter((n) =>
+        category === 'visitors'
+          ? !categories[n].some((c) => rule.categories.includes(c))
+          : categories[n].includes(category),
       );
+      return { share, members: new Set(members), total: members.reduce((s, n) => s + base(n), 0) };
     })
-    .map((n) => [
-      n,
-      rules.stageWeights[stages[n]] * (rule.seeds.includes(n) ? rules.seedMultiplier : 1),
-    ]);
+    .filter((group) => group.total > 0);
+  let weighted = candidates.map((n) => [
+    n,
+    groups.reduce((s, g) => s + (g.members.has(n) ? (g.share * base(n)) / g.total : 0), 0),
+  ]);
+  if (weighted.some(([, w]) => !Number.isFinite(w) || w <= 0))
+    throw Error('Unweighted habitat candidate: ' + id);
+  if (rule.focusTypes) {
+    if (
+      !Array.isArray(rule.focusTypes) ||
+      !rule.focusTypes.length ||
+      !Number.isFinite(rule.focusShare) ||
+      rule.focusShare <= 0 ||
+      rule.focusShare >= 1
+    )
+      throw Error('Invalid focus share: ' + id);
+    const focused = (n) => metadata[n - 1].types.some((t) => rule.focusTypes.includes(t));
+    const yes = weighted.filter(([n]) => focused(n)).reduce((s, [, w]) => s + w, 0);
+    const no = weighted.filter(([n]) => !focused(n)).reduce((s, [, w]) => s + w, 0);
+    if (!yes) throw Error('No focus candidates: ' + id);
+    if (yes && no)
+      weighted = weighted.map(([n, w]) => [
+        n,
+        w * (focused(n) ? rule.focusShare / yes : (1 - rule.focusShare) / no),
+      ]);
+  }
+  const total = weighted.reduce((s, [, w]) => s + w, 0);
+  pools[id] = weighted.map(([n, w]) => [n, Math.max(1, Math.round((w / total) * 100000))]);
   if (!pools[id].length) throw Error('Empty pool ' + id);
 }
 const covered = new Set(
@@ -82,7 +127,7 @@ const generated =
   ').map(([id,entries])=>[id,Object.freeze(entries.map(entry=>Object.freeze(entry)))])));\n';
 const name = (id) => game.mons[id - 1].label;
 let doc =
-  '# 地域別の出現候補・ボス情報\n\n0.9.2.86。全世代を残す本作独自の設定で、原作の生息地・出現率を再現した表ではない。伝説・幻は通常抽選から除外し、にじのくもを維持。ハナダの洞窟最深部はミュウツー未所持なら固定。所持後は幻・コスモッグ・コスモウム・ミュウツーを除く伝説へ交代し、未捕獲を優先する例外。\n\n進化段階の重みは10/4/1、地域の代表候補はさらに3倍。同じマップでは遭遇のたびに独立抽選。捕獲確率・敵HP・報酬は変更しない。\n\n';
+  '# 地域別の出現候補・ボス情報\n\n0.9.3.17。全世代を残す本作独自の設定で、原作の生息地・出現率を再現した表ではない。伝説・幻は通常抽選から除外し、にじのくもを維持。ハナダの洞窟最深部はミュウツー未所持なら固定。所持後は幻・コスモッグ・コスモウム・ミュウツーを除く伝説へ交代し、未捕獲を優先する例外。\n\n主副タイプの両方を生息カテゴリへ反映。地域内のカテゴリ配分を指定し、その中で進化段階10/4/1・代表候補3倍を適用。ジム等の重点属性は別途割合を指定。生成重みは全体10万相当の整数へ丸める。所持済みの重み60％補正は実抽選で別途適用する。同じマップでは遭遇のたびに独立抽選。捕獲確率・敵HP・報酬は変更しない。\n\n';
 for (const id of game.order) {
   const rule = rules.maps[id];
   doc +=
@@ -96,6 +141,13 @@ for (const id of game.order) {
     rule.maxStage +
     '、種族値合計上限' +
     (rule.maxBST ?? 'なし') +
+    '。配分: ' +
+    Object.entries(rule.categoryWeights)
+      .map(([c, w]) => c + ' ' + w + '%')
+      .join('、') +
+    (rule.focusTypes
+      ? '。重点: ' + rule.focusTypes.join('/') + ' ' + Math.round(rule.focusShare * 100) + '%'
+      : '') +
     '。\n\n' +
     pools[id].map(([n, w]) => `${name(n)}（${n}・重み${w}）`).join('、') +
     '\n\n';

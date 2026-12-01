@@ -9,6 +9,7 @@ for (const f of [
   'pokemon-stats.generated.js',
   'pokemon-battle-stats.js',
   'pokemon-data.js',
+  'party-rules.js',
   'map-config.js',
   'rainbow-config.js',
   'map-encounters.generated.js',
@@ -16,7 +17,7 @@ for (const f of [
 ])
   vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
 const g = vm.runInContext(
-  '({pools:MAP_ENCOUNTERS,normal:NORMAL_ENCOUNTER_IDS,rainbow:RAINBOW_IDS,order:MAP_ORDER,maps:MAPS,pick:chooseMapEncounter,mons:POKEDEX})',
+  '({pools:MAP_ENCOUNTERS,normal:NORMAL_ENCOUNTER_IDS,rainbow:RAINBOW_IDS,order:MAP_ORDER,maps:MAPS,pick:chooseMapEncounter,mons:POKEDEX,typeNames:POKEMON_TYPE_NAMES})',
   ctx,
 );
 assert.equal(Object.keys(g.pools).length, 30);
@@ -109,4 +110,55 @@ for (let i = 0; i < 10000; i++) {
 assert(adjusted > original);
 console.log(
   'PASS owned weight 60%, all 30 weighted intervals, all-owned/no-owned original odds, no pool mutation, measurable uncaught increase',
+);
+
+// 出現候補の数に左右されず、場所の重点属性と複合タイプの行き先を保証する。
+const regionalRules = JSON.parse(
+  fs.readFileSync(path.join(root, 'data/map-encounter-rules.json'), 'utf8'),
+);
+function typeShare(mapId, names) {
+  const pool = g.pools[mapId],
+    indices = names.map((n) => g.typeNames.indexOf(n));
+  return (
+    pool
+      .filter(([n]) => g.mons[n - 1].types.some((t) => indices.includes(t)))
+      .reduce((s, [, w]) => s + w, 0) / pool.reduce((s, [, w]) => s + w, 0)
+  );
+}
+for (const [mapId, rule] of Object.entries(regionalRules.maps)) {
+  assert.equal(
+    Object.values(rule.categoryWeights).reduce((s, w) => s + w, 0),
+    100,
+  );
+  if (rule.focusTypes)
+    assert(
+      Math.abs(typeShare(mapId, rule.focusTypes) - rule.focusShare) < 0.003,
+      mapId + ' focus ratio',
+    );
+  for (const [n] of g.pools[mapId]) {
+    const mon = g.mons[n - 1];
+    if (rule.maxBST !== null)
+      assert(
+        Object.values(mon.stats).reduce((s, v) => s + v, 0) <= rule.maxBST,
+        mapId + ' power cap',
+      );
+  }
+}
+assert(typeShare('pewter-city', ['ノーマル']) < 0.35);
+assert(typeShare('pewter-city', ['ほのお']) >= 0.07);
+assert(typeShare('viridian', ['でんき']) >= 0.08);
+for (const [mapId, n] of [
+  ['cerulean-gym', 751],
+  ['cinnabar-gym', 607],
+  ['pewter-gym', 557],
+])
+  assert(
+    g.pools[mapId].some(([id]) => id === n),
+    mapId + ' secondary habitat',
+  );
+assert(typeShare('cerulean-gym', ['みず']) > 0.999);
+assert(typeShare('cinnabar-gym', ['ほのお']) > 0.999);
+assert(typeShare('saffron-gym', ['エスパー']) > 0.999);
+console.log(
+  'PASS regional focus ratios, early fire/electric access, reduced normal bias, dual-type habitats and unchanged power limits',
 );

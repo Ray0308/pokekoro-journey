@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "policy": "全世代を維持する本作独自の地域分け。原作の生息地・出現率の再現ではない。",
+  "policy": "全世代を維持する本作独自の地域分け。複合タイプの生息候補と地域内の割合を明示。原作の生息地・出現率の再現ではない。",
   "speciesSource": {
     "repository": "PokeAPI/pokeapi",
     "commit": "f38eb24b70f8462976154f534e79bf2bdd7af847",
@@ -29,210 +29,377 @@
       "categories": ["forest", "meadow", "garden"],
       "maxStage": 1,
       "maxBST": 430,
-      "seeds": [10, 13, 16, 25]
+      "seeds": [10, 13, 16, 25],
+      "categoryWeights": {
+        "forest": 60,
+        "meadow": 20,
+        "garden": 10,
+        "visitors": 10
+      }
     },
     "pewter-city": {
       "theme": "山すその草地",
       "categories": ["meadow", "rock", "garden"],
       "maxStage": 1,
       "maxBST": 440,
-      "seeds": [19, 21, 29, 32, 74]
+      "seeds": [19, 21, 29, 32, 74, 37, 58],
+      "categoryWeights": {
+        "meadow": 35,
+        "rock": 35,
+        "garden": 15,
+        "visitors": 15
+      }
     },
     "pewter-gym": {
       "theme": "岩のジム",
       "categories": ["rock"],
       "maxStage": 1,
       "maxBST": 460,
-      "seeds": [27, 50, 74, 95]
+      "seeds": [27, 50, 74, 95],
+      "categoryWeights": {
+        "rock": 100
+      },
+      "focusTypes": ["いわ"],
+      "focusShare": 0.8
     },
     "mt-moon": {
       "theme": "月の洞窟",
       "categories": ["rock", "haunted"],
       "maxStage": 1,
       "maxBST": 480,
-      "seeds": [35, 39, 41, 46, 74]
+      "seeds": [35, 39, 41, 46, 74],
+      "categoryWeights": {
+        "rock": 60,
+        "haunted": 25,
+        "visitors": 15
+      }
     },
     "cerulean-city": {
       "theme": "川辺の街",
       "categories": ["water", "meadow", "garden"],
       "maxStage": 1,
       "maxBST": 490,
-      "seeds": [43, 54, 60, 63, 118]
+      "seeds": [43, 54, 60, 63, 118],
+      "categoryWeights": {
+        "water": 55,
+        "meadow": 25,
+        "garden": 10,
+        "visitors": 10
+      }
     },
     "cerulean-gym": {
       "theme": "水のジム",
       "categories": ["water"],
       "maxStage": 2,
       "maxBST": 540,
-      "seeds": [54, 60, 72, 90, 116, 120]
+      "seeds": [54, 60, 72, 90, 116, 120],
+      "categoryWeights": {
+        "water": 100
+      }
     },
     "ss-anne": {
       "theme": "港・船の周辺",
       "categories": ["water", "meadow", "industry"],
       "maxStage": 1,
       "maxBST": 520,
-      "seeds": [66, 72, 81, 98, 129]
+      "seeds": [66, 72, 81, 98, 129],
+      "categoryWeights": {
+        "water": 55,
+        "meadow": 20,
+        "industry": 20,
+        "visitors": 5
+      }
     },
     "vermilion-gym": {
       "theme": "電気のジム",
       "categories": ["industry"],
       "maxStage": 2,
       "maxBST": 560,
-      "seeds": [25, 81, 100, 125]
+      "seeds": [25, 81, 100, 125],
+      "categoryWeights": {
+        "industry": 100
+      },
+      "focusTypes": ["でんき"],
+      "focusShare": 0.8
     },
     "diglett-cave": {
       "theme": "地中の洞窟",
       "categories": ["rock"],
       "maxStage": 2,
       "maxBST": 540,
-      "seeds": [27, 50, 51]
+      "seeds": [27, 50, 51],
+      "categoryWeights": {
+        "rock": 100
+      },
+      "focusTypes": ["じめん"],
+      "focusShare": 0.8
     },
     "rock-tunnel": {
       "theme": "岩山の洞窟",
       "categories": ["rock", "mountain"],
       "maxStage": 2,
       "maxBST": 560,
-      "seeds": [41, 66, 74, 95, 104]
+      "seeds": [41, 66, 74, 95, 104],
+      "categoryWeights": {
+        "rock": 65,
+        "mountain": 30,
+        "visitors": 5
+      }
     },
     "celadon-city": {
       "theme": "庭園の街",
       "categories": ["garden", "forest", "meadow"],
       "maxStage": 2,
       "maxBST": null,
-      "seeds": [37, 43, 52, 58, 133]
+      "seeds": [37, 43, 52, 58, 133],
+      "categoryWeights": {
+        "garden": 35,
+        "forest": 35,
+        "meadow": 20,
+        "visitors": 10
+      }
     },
     "celadon-gym": {
       "theme": "草のジム",
       "categories": ["forest", "garden"],
       "maxStage": 2,
       "maxBST": null,
-      "seeds": [43, 69, 102, 114]
+      "seeds": [43, 69, 102, 114],
+      "categoryWeights": {
+        "forest": 80,
+        "garden": 20
+      },
+      "focusTypes": ["くさ"],
+      "focusShare": 0.8
     },
     "rocket-hideout": {
       "theme": "地下のアジト",
       "categories": ["industry", "swamp", "haunted"],
       "maxStage": 2,
       "maxBST": null,
-      "seeds": [19, 23, 41, 52, 88, 109]
+      "seeds": [19, 23, 41, 52, 88, 109],
+      "categoryWeights": {
+        "industry": 30,
+        "swamp": 35,
+        "haunted": 25,
+        "visitors": 10
+      }
     },
     "pokemon-tower": {
       "theme": "霊の塔",
       "categories": ["haunted", "psychic"],
       "maxStage": 2,
       "maxBST": null,
-      "seeds": [92, 93, 94, 104]
+      "seeds": [92, 93, 94, 104],
+      "categoryWeights": {
+        "haunted": 75,
+        "psychic": 20,
+        "visitors": 5
+      },
+      "focusTypes": ["ゴースト"],
+      "focusShare": 0.65
     },
     "safari-zone": {
       "theme": "草地・池・岩場の保護区",
       "categories": ["meadow", "forest", "garden", "water", "rock"],
       "maxStage": 2,
       "maxBST": null,
-      "seeds": [102, 111, 113, 115, 123, 127, 128, 147]
+      "seeds": [102, 111, 113, 115, 123, 127, 128, 147],
+      "categoryWeights": {
+        "meadow": 25,
+        "forest": 20,
+        "garden": 15,
+        "water": 20,
+        "rock": 15,
+        "visitors": 5
+      }
     },
     "fuchsia-gym": {
       "theme": "毒のジム",
       "categories": ["swamp", "forest"],
       "maxStage": 2,
       "maxBST": null,
-      "seeds": [23, 48, 88, 109]
+      "seeds": [23, 48, 88, 109],
+      "categoryWeights": {
+        "swamp": 70,
+        "forest": 30
+      },
+      "focusTypes": ["どく"],
+      "focusShare": 0.8
     },
     "silph-co": {
       "theme": "研究施設",
       "categories": ["industry", "psychic"],
       "maxStage": 2,
       "maxBST": null,
-      "seeds": [81, 100, 137]
+      "seeds": [81, 100, 137],
+      "categoryWeights": {
+        "industry": 60,
+        "psychic": 35,
+        "visitors": 5
+      }
     },
     "saffron-gym": {
       "theme": "エスパーのジム",
       "categories": ["psychic"],
       "maxStage": 2,
       "maxBST": null,
-      "seeds": [63, 64, 96, 122]
+      "seeds": [63, 64, 96, 122],
+      "categoryWeights": {
+        "psychic": 100
+      }
     },
     "seafoam-islands": {
       "theme": "凍える海の洞窟",
       "categories": ["ice", "water"],
       "maxStage": 2,
       "maxBST": null,
-      "seeds": [79, 86, 90, 124, 131]
+      "seeds": [79, 86, 90, 124, 131],
+      "categoryWeights": {
+        "ice": 65,
+        "water": 35
+      },
+      "focusTypes": ["こおり"],
+      "focusShare": 0.65
     },
     "pokemon-mansion": {
       "theme": "廃研究所",
       "categories": ["fire", "swamp", "industry"],
       "maxStage": 2,
       "maxBST": null,
-      "seeds": [37, 58, 77, 88, 109, 126, 132]
+      "seeds": [37, 58, 77, 88, 109, 126, 132],
+      "categoryWeights": {
+        "fire": 40,
+        "swamp": 30,
+        "industry": 25,
+        "visitors": 5
+      }
     },
     "cinnabar-gym": {
       "theme": "炎のジム",
       "categories": ["fire"],
       "maxStage": 2,
       "maxBST": null,
-      "seeds": [37, 58, 77, 126]
+      "seeds": [37, 58, 77, 126],
+      "categoryWeights": {
+        "fire": 100
+      }
     },
     "viridian-gym": {
       "theme": "地面のジム",
       "categories": ["rock"],
       "maxStage": 2,
       "maxBST": null,
-      "seeds": [27, 50, 104, 111]
+      "seeds": [27, 50, 104, 111],
+      "categoryWeights": {
+        "rock": 100
+      },
+      "focusTypes": ["じめん"],
+      "focusShare": 0.8
     },
     "route-23": {
       "theme": "リーグへ続く山道",
       "categories": ["mountain", "rock", "meadow"],
       "maxStage": 2,
       "maxBST": null,
-      "seeds": [21, 56, 66, 111, 123]
+      "seeds": [21, 56, 66, 111, 123],
+      "categoryWeights": {
+        "mountain": 40,
+        "rock": 35,
+        "meadow": 25
+      }
     },
     "victory-road": {
       "theme": "最後の岩山洞窟",
       "categories": ["rock", "mountain"],
       "maxStage": 2,
       "maxBST": null,
-      "seeds": [41, 66, 74, 95, 105]
+      "seeds": [41, 66, 74, 95, 105],
+      "categoryWeights": {
+        "rock": 60,
+        "mountain": 35,
+        "visitors": 5
+      }
     },
     "indigo-lorelei": {
       "theme": "氷・水の会場周辺",
       "categories": ["ice", "water"],
       "maxStage": 2,
       "maxBST": null,
-      "seeds": [86, 90, 124, 131]
+      "seeds": [86, 90, 124, 131],
+      "categoryWeights": {
+        "ice": 70,
+        "water": 30
+      },
+      "focusTypes": ["こおり"],
+      "focusShare": 0.7
     },
     "indigo-bruno": {
       "theme": "格闘・岩の会場周辺",
       "categories": ["mountain", "rock"],
       "maxStage": 2,
       "maxBST": null,
-      "seeds": [66, 95, 106, 107]
+      "seeds": [66, 95, 106, 107],
+      "categoryWeights": {
+        "mountain": 70,
+        "rock": 30
+      },
+      "focusTypes": ["かくとう"],
+      "focusShare": 0.7
     },
     "indigo-agatha": {
       "theme": "霊・毒の会場周辺",
       "categories": ["haunted", "swamp"],
       "maxStage": 2,
       "maxBST": null,
-      "seeds": [23, 41, 92, 93]
+      "seeds": [23, 41, 92, 93],
+      "categoryWeights": {
+        "haunted": 70,
+        "swamp": 30
+      },
+      "focusTypes": ["ゴースト"],
+      "focusShare": 0.65
     },
     "indigo-lance": {
       "theme": "竜の会場周辺",
       "categories": ["mountain", "water"],
       "maxStage": 2,
       "maxBST": null,
-      "seeds": [129, 130, 142, 147, 148]
+      "seeds": [129, 130, 142, 147, 148],
+      "categoryWeights": {
+        "mountain": 70,
+        "water": 25,
+        "visitors": 5
+      },
+      "focusTypes": ["ドラゴン"],
+      "focusShare": 0.65
     },
     "indigo-champion": {
       "theme": "リーグ最終会場周辺",
       "categories": ["mountain", "industry", "meadow"],
       "maxStage": 2,
       "maxBST": null,
-      "seeds": [18, 58, 65, 112, 130]
+      "seeds": [18, 58, 65, 112, 130],
+      "categoryWeights": {
+        "mountain": 35,
+        "industry": 30,
+        "meadow": 25,
+        "visitors": 10
+      }
     },
     "cerulean-cave": {
       "theme": "最深部の洞窟",
       "categories": ["rock", "psychic", "haunted", "water"],
       "maxStage": 2,
       "maxBST": null,
-      "seeds": [42, 64, 82, 101, 112, 113, 132]
+      "seeds": [42, 64, 82, 101, 112, 113, 132],
+      "categoryWeights": {
+        "rock": 30,
+        "psychic": 25,
+        "haunted": 25,
+        "water": 15,
+        "visitors": 5
+      }
     }
   }
 }
