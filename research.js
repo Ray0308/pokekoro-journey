@@ -130,15 +130,55 @@
     if (p) save();
     return p;
   }
-  function chooseRoll(raw) {
+  async function showMewHelp(p) {
+    const epoch = diceEpoch,
+      mapId = state.mapId;
+    const dots = (value) => {
+      const points = {
+        1: [4],
+        2: [0, 8],
+        3: [0, 4, 8],
+        4: [0, 2, 6, 8],
+        5: [0, 2, 4, 6, 8],
+        6: [0, 2, 3, 5, 6, 8],
+      }[value];
+      return `<span class="mew-die" data-value="${value}">${Array.from({ length: 9 }, (_, i) => `<i class="${points.includes(i) ? 'pip' : ''}"></i>`).join('')}</span>`;
+    };
+    const overlay = document.createElement('div');
+    overlay.className = 'research-mew-help';
+    overlay.setAttribute('role', 'status');
+    overlay.setAttribute('aria-live', 'polite');
+    overlay.setAttribute(
+      'aria-label',
+      `ミュウが おてつだい！ サイコロ ${p.raw}から${p.value}に かわったよ`,
+    );
+    overlay.innerHTML = `<div class="mew-help-card"><div class="mew-help-aura" aria-hidden="true">✦ ✧ ✦</div><img src="${pokemonPortrait(151)}" alt="ミュウ"><strong>ミュウが おてつだい！</strong><div class="mew-help-dice" aria-hidden="true">${dots(p.raw)}<b>➜</b>${dots(p.value)}</div><p>いらいの マスへ！</p></div>`;
+    document.body.append(overlay);
+    sfx('breakthrough');
+    const start = performance.now(),
+      duration = reduceMotion ? 650 : 1600;
+    try {
+      await new Promise((resolve) => {
+        function frame(now) {
+          if (epoch !== diceEpoch || mapId !== state.mapId || now - start >= duration) resolve();
+          else requestAnimationFrame(frame);
+        }
+        requestAnimationFrame(frame);
+      });
+    } finally {
+      overlay.remove();
+    }
+  }
+  async function chooseRoll(raw) {
     const p = unlocked() ? active()?.pending : null;
     if (!p) return Promise.resolve(raw);
-    // 旧版で確定済みの出目は途中移動の再開用に保持。新しい出目の調整はしない。
+    // 確定済みの出目は移動再開にも共用。新規の通過だけミュウが補助する。
     if (p.value === null) {
       p.value = p.raw;
       save();
     }
-    return Promise.resolve(p.value);
+    if (p.mew) await showMewHelp(p);
+    return p.value;
   }
   function arrive() {
     if (!unlocked() || !active()?.pending) return null;

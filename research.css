@@ -210,3 +210,119 @@
     grid-column: 1;
   }
 }
+/* 元の出目とミュウが変えた出目を、移動前に見せる。 */
+.research-mew-help {
+  position: fixed;
+  inset: 0;
+  z-index: 2500;
+  display: grid;
+  place-items: center;
+  background: #28244377;
+  pointer-events: none;
+}
+.mew-help-card {
+  position: relative;
+  width: min(82vw, 310px);
+  box-sizing: border-box;
+  padding: 14px 20px;
+  border: 3px solid #e8b6eb;
+  border-radius: 24px;
+  background: radial-gradient(circle at 50% 25%, #fff4ff, #ede6ff 75%);
+  color: #544266;
+  text-align: center;
+  box-shadow: 0 0 35px #ecbdf099;
+}
+.mew-help-card img {
+  display: block;
+  width: 130px;
+  height: 130px;
+  object-fit: contain;
+  margin: 0 auto;
+  animation: mew-help-float 800ms ease-in-out infinite alternate;
+}
+.mew-help-card strong {
+  display: block;
+  font-size: 20px;
+}
+.mew-help-card p {
+  margin: 8px 0 0;
+  font-size: 15px;
+}
+.mew-help-aura {
+  position: absolute;
+  top: 30px;
+  left: 15px;
+  right: 15px;
+  font-size: 32px;
+  letter-spacing: 18px;
+  color: #c47bcc;
+}
+.mew-help-dice {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 18px;
+  margin-top: 12px;
+}
+.mew-help-dice > b {
+  font-size: 30px;
+  color: #ae6fbd;
+}
+.mew-die {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+  width: 58px;
+  height: 58px;
+  box-sizing: border-box;
+  padding: 9px;
+  border: 2px solid #a77fb7;
+  border-radius: 12px;
+  background: #fffef6;
+  box-shadow: 0 4px #c5aad5;
+}
+.mew-die i {
+  border-radius: 50%;
+}
+.mew-die i.pip {
+  background: #6c4281;
+}
+.mew-die:last-child {
+  animation: mew-help-die 900ms ease-out;
+  box-shadow:
+    0 0 18px #cd7ce9,
+    0 4px #c5aad5;
+}
+@keyframes mew-help-float {
+  to {
+    transform: translateY(-7px);
+  }
+}
+@keyframes mew-help-die {
+  from {
+    transform: rotateY(180deg) scale(0.7);
+    opacity: 0.3;
+  }
+  to {
+    transform: rotateY(0) scale(1);
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mew-help-card img,
+  .mew-die:last-child {
+    animation: none;
+  }
+}
+@media (max-height: 450px) {
+  .mew-help-card {
+    padding: 8px 20px;
+  }
+  .mew-help-card img {
+    width: 95px;
+    height: 95px;
+  }
+  .mew-help-card strong {
+    font-size: 17px;
+  }
+}

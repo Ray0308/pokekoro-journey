@@ -44,6 +44,14 @@ const ResearchRules = (() => {
           }
         : null;
     const p = value?.active?.pending;
+    const helped = !!(
+      active &&
+      p?.mew === true &&
+      p.mapId === active.mapId &&
+      p.from < active.pos &&
+      p.raw > active.pos - p.from &&
+      p.value === active.pos - p.from
+    );
     if (
       active &&
       active.phase === 'active' &&
@@ -59,9 +67,15 @@ const ResearchRules = (() => {
         (Number.isInteger(p.value) &&
           p.value >= 1 &&
           p.value <= 6 &&
-          Math.abs(p.value - p.raw) <= 1))
+          (Math.abs(p.value - p.raw) <= 1 || helped)))
     ) {
-      active.pending = { mapId: p.mapId, from: p.from, raw: p.raw, value: p.value };
+      active.pending = {
+        mapId: p.mapId,
+        from: p.from,
+        raw: p.raw,
+        value: p.value,
+        ...(helped ? { mew: true } : {}),
+      };
     }
     if (active?.phase === 'active' && active.left === 0 && !active.pending)
       return {
@@ -137,7 +151,15 @@ const ResearchRules = (() => {
     if (m.pending) return m.pending;
     if (m.left <= 0) return null;
     m.left--;
-    m.pending = { mapId, from, raw, value: raw };
+    const distance = m.pos - from;
+    const helped = mapId === m.mapId && distance > 0 && raw > distance;
+    m.pending = {
+      mapId,
+      from,
+      raw,
+      value: helped ? distance : raw,
+      ...(helped ? { mew: true } : {}),
+    };
     return m.pending;
   }
   function select(research, value) {

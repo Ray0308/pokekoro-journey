@@ -32,11 +32,31 @@ const ownedLegends={mapId:'viridian',clearedMaps:['pewter-gym'],owned:RESEARCH_C
 assert.equal(r.generate({...save,clearedMaps:[],research:r.normalize(null)},rng),null);
 for(const mapId of MAP_ORDER){const stops=MAPS[mapId].squares;assert(r.slot(stops)>0&&r.slot(stops)<14);}
 assert.equal(r.normalize({active:{id:1,mapId:'bad',pos:5,pokemonId:150,left:5,phase:'active'}}).active,null);
-const legacy=r.normalize({active:{id:20,mapId:'pewter-gym',pos:4,pokemonId:150,left:3,phase:'active',adjusted:true,pending:{mapId:'pewter-gym',from:0,raw:4,value:3}}});assert.equal(legacy.active.pending.value,3);assert.equal(r.reserve(legacy,'pewter-gym',1,6).value,3);assert.equal(legacy.active.left,3);assert(!r.select(legacy,4));r.arrive(legacy,'pewter-gym',3);assert.equal(r.reserve(legacy,'pewter-gym',3,5).value,5);
+const legacy=r.normalize({active:{id:20,mapId:'pewter-gym',pos:4,pokemonId:150,left:3,phase:'active',adjusted:true,pending:{mapId:'pewter-gym',from:0,raw:4,value:3}}});assert.equal(legacy.active.pending.value,3);assert.equal(r.reserve(legacy,'pewter-gym',1,6).value,3);assert.equal(legacy.active.left,3);assert(!r.select(legacy,4));r.arrive(legacy,'pewter-gym',3);assert.equal(r.reserve(legacy,'pewter-gym',3,5).value,1);
+// 全出目と入口/目的地前/同位置/通過済み/別マップ、最後の1回も検査。
+for(const pos of [4,5,6,7,8,9,10]) for(let from=0;from<14;from++) for(let raw=1;raw<=6;raw++) for(const same of [true,false]) {
+ const q=r.normalize({active:{id:1,mapId:'pewter-gym',pos,pokemonId:150,left:1,phase:'active'}});
+ const map=same?'pewter-gym':'viridian';
+ const pending=r.reserve(q,map,from,raw),helped=same && from<pos && from+raw>pos;
+ assert.equal(pending.value,helped?pos-from:raw);
+ assert.equal(!!pending.mew,helped);
+ assert.equal(q.active.left,0);
+ assert.deepEqual(r.normalize(q).active.pending,pending);
+ assert.equal(r.reserve(q,map,from,1),pending);
+ assert.equal(q.active.left,0);
+ if(helped) {
+  assert(!r.select(q,raw));assert(r.select(q,pending.value));
+  assert.deepEqual(r.arrive(q,map,from+pending.value),{missionId:1,pokemonId:150});
+  assert.equal(q.active.phase,'encounter');
+ }
+}
+const badHelp=r.normalize({active:{id:1,mapId:'pewter-gym',pos:4,pokemonId:150,left:2,phase:'active',pending:{mapId:'viridian',from:3,raw:6,value:1,mew:true}}});
+assert.equal(badHelp.active.pending,null);
+
 
 `,
   c,
 );
 console.log(
-  'PASS stable offers, cleared destinations, regional rarity, missing priority, explicit acceptance, 5 rolls, unmodified rolls, reload, final-roll success, expiry and exactly-once finish',
+  'PASS stable offers, cleared destinations, regional rarity, missing priority, explicit acceptance, 5 rolls, Mew overshoot help, unaffected other rolls, reload, final-roll success, expiry and exactly-once finish',
 );
