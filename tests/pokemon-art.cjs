@@ -49,9 +49,16 @@ assert.equal(totalBytes, manifest.totalBytes);
 function failingImage(src) {
   return { tagName: 'IMG', src, getAttribute: () => src };
 }
-for (const id of [1, 446, 1025]) {
+for (const id of [1, 446, 609, 1025]) {
   const image = failingImage(`assets/pokemon/official-artwork/${id}.svg`);
   onImageError({ target: image });
+  assert.equal(image.src, `assets/pokemon/official-artwork/${id}.svg?pokemon-retry=1`);
+  const retry = failingImage(image.src);
+  onImageError({ target: retry });
+  assert.equal(retry.src, `assets/pokemon/official-artwork/${id}.svg?pokemon-retry=2`);
+  const final = failingImage(retry.src);
+  onImageError({ target: final });
+  image.src = final.src;
   assert.ok(image.src.startsWith('data:image/svg+xml,'));
   assert.ok(decodeURIComponent(image.src).includes(`No.${String(id).padStart(4, '0')}`));
   // フォールバック自身の失敗や再表示で、同じ画像へ戻る無限ループを作らない。

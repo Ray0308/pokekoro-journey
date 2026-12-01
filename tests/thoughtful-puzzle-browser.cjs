@@ -47,7 +47,7 @@ const server = spawn('python', ['-m', 'http.server', '8897', '--bind', '127.0.0.
         fitBattle();
       });
       assert.equal(await page.evaluate(() => battle.thoughtfulMode), true);
-      assert.match(await page.locator('#clock').innerText(), /3手/);
+      assert.match(await page.locator('#clock').getAttribute('aria-label'), /3かい/);
       await page.locator('#start').tap();
       await page.waitForFunction(() => running);
       // Elapsed real time cannot spend moves, trigger attacks, or reveal an automatic hint.

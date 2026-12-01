@@ -58,7 +58,7 @@ function pokemonImage(id) {
 function pokemonPortrait(id) {
   return validPokemonId(id) ? POKEDEX[id - 1].portrait || numberedPokemonArt(id) : '';
 }
-// errorはバブルしないため捕捉段階で処理する。再描画された画像にも適用し、再試行のループを防ぐ。
+// 一過性の通信/デコード失敗で番号表示に固定しない。最大2回だけキャッシュを避けて取得する。
 if (typeof document !== 'undefined') {
   document.addEventListener(
     'error',
@@ -67,9 +67,15 @@ if (typeof document !== 'undefined') {
       if (image?.tagName !== 'IMG') return;
       const match = image
         .getAttribute('src')
-        ?.match(/(?:^|\/)assets\/pokemon\/official-artwork\/(\d+)\.svg$/);
-      if (match && validPokemonId(Number(match[1])))
-        image.src = numberedPokemonArt(Number(match[1]));
+        ?.match(
+          /(?:^|\/)assets\/pokemon\/official-artwork\/(\d+)\.svg(?:\?pokemon-retry=([12]))?$/,
+        );
+      if (!match || !validPokemonId(Number(match[1]))) return;
+      const attempt = Number(match[2] || 0);
+      image.src =
+        attempt < 2
+          ? `assets/pokemon/official-artwork/${Number(match[1])}.svg?pokemon-retry=${attempt + 1}`
+          : numberedPokemonArt(Number(match[1]));
     },
     true,
   );
