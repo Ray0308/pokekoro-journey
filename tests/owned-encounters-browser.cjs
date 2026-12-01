@@ -25,9 +25,10 @@ const server = spawn('python', ['-m', 'http.server', '8893', '--bind', '127.0.0.
           state.mapId = mapId;
           const pool = MAP_ENCOUNTERS[mapId];
           state.owned = pool.filter((_, i) => i % 2 === 0).map(([id]) => id);
+          state.seen = pool.filter((_, i) => i % 3 === 1).map(([id]) => id);
           for (let i = 0; i < 100; i++) {
             Math.random = () => i / 100;
-            const expected = chooseMapEncounter(mapId, Math.random, state.owned);
+            const expected = chooseMapEncounter(mapId, Math.random, state.owned, state.seen);
             if (pickEncounterId() !== expected) throw Error('ownership not used ' + mapId);
             checked++;
           }
@@ -45,6 +46,31 @@ const server = spawn('python', ['-m', 'http.server', '8893', '--bind', '127.0.0.
         if (cloud !== after) throw Error('rainbow changed');
         state.mapId = 'viridian';
         state.owned = [1, 4, 7, 25];
+        state.seen = [1, 4, 7, 25, 37, 58, 150];
+        save();
+        state.mapId = RAINBOW_CONFIG.mapId;
+        const draws = [0.8, 0.05];
+        Math.random = () => draws.shift();
+        if (pickEncounterId() !== 150) throw Error('rainbow seen-uncaught boost missing');
+        state.mapId = 'safari-zone';
+        state.owned = [1, 4, 7];
+        state.seen = [113];
+        Math.random = () => 0.3;
+        openBattle(false, true);
+        $('#encounter').close();
+        if (battle.m.id !== 113) throw Error('Safari final boost missing');
+        for (const mode of ['timed', 'thoughtful']) {
+          $('#puzzle-mode').value = mode;
+          $('#puzzle-mode').dispatchEvent(new Event('change'));
+          state.mapId = 'viridian';
+          state.owned = [1, 4, 7, 25];
+          state.seen = [1, 4, 7, 25, 37, 58, 150];
+          Math.random = () => 0.4;
+          const expected = chooseMapEncounter(state.mapId, Math.random, state.owned, state.seen);
+          openBattle(false, false);
+          $('#encounter').close();
+          if (battle.m.id !== expected) throw Error('mode missing boost ' + mode);
+        }
         save();
         return checked;
       } finally {
@@ -55,6 +81,7 @@ const server = spawn('python', ['-m', 'http.server', '8893', '--bind', '127.0.0.
     await p.reload();
     await p.waitForFunction(() => $('#boot-screen').hidden);
     assert.deepEqual(await p.evaluate(() => state.owned), [1, 4, 7, 25]);
+    assert(await p.evaluate(() => state.seen.includes(37) && state.seen.includes(58)));
     assert(
       await p.evaluate(() => {
         for (let i = 0; i < 100; i++) {
@@ -62,7 +89,7 @@ const server = spawn('python', ['-m', 'http.server', '8893', '--bind', '127.0.0.
           if (
             pickEncounterId === null ||
             !MAP_ENCOUNTERS.viridian.some(
-              ([id]) => id === chooseMapEncounter('viridian', rng, state.owned),
+              ([id]) => id === chooseMapEncounter('viridian', rng, state.owned, state.seen),
             )
           )
             return false;
@@ -72,7 +99,7 @@ const server = spawn('python', ['-m', 'http.server', '8893', '--bind', '127.0.0.
     );
     assert.deepEqual(errors, []);
     console.log(
-      'PASS app uses current ownership on all30 maps including Safari, rainbow unchanged, ownership survives reload',
+      'PASS all30 maps use owned/seen, both puzzle modes, Safari final/rainbow boosts, rare category retained and ownership/seen survive reload',
     );
     await p.close();
   } finally {

@@ -1,10 +1,10 @@
 'use strict';
-// 抽選と同じ重みを参照し、現在の所持状態で一回の野生遭遇に出る割合を比較。
+// 抽選と同じ重みを参照し、現在の所持・遭遇状態で一回の野生遭遇に出る割合を比較。
 const PokemonHabitats = Object.freeze({
   find(id, stock = {}) {
     if (!validPokemonId(id)) return [];
     const ordinary = MAP_ORDER.flatMap((mapId, order) => {
-      const pool = mapEncounterWeights(mapId, stock.owned),
+      const pool = mapEncounterWeights(mapId, stock.owned, stock.seen),
         entry = pool.find(([n]) => n === id);
       return entry
         ? [

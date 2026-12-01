@@ -264,7 +264,7 @@ function activeBossId() {
     : activeMap().boss?.pokemonId || 9;
 }
 function pickEncounterId() {
-  if (!isRainbow()) return chooseMapEncounter(state.mapId, Math.random, state.owned);
+  if (!isRainbow()) return chooseMapEncounter(state.mapId, Math.random, state.owned, state.seen);
   let pool;
   if (isRainbow()) {
     const roll = Math.random() * 100,
@@ -277,7 +277,7 @@ function pickEncounterId() {
           : RAINBOW_POOLS.mythical;
   }
   if (!pool?.length) pool = NORMAL_ENCOUNTER_IDS;
-  return pool[Math.floor(Math.random() * pool.length)];
+  return chooseSeenEncounter(pool, Math.random, state.owned, state.seen);
 }
 // 虹への寄り道を終えたら、入手したボスの次のマップへ帰す。
 function grantRainbowTicket() {
@@ -941,7 +941,7 @@ function openBattle(trainer, boss, continuation = null, practice = false, resear
       : member
         ? member.id
         : isSafari() && boss
-          ? SAFARI_RULES.finalIds[Math.floor(Math.random() * SAFARI_RULES.finalIds.length)]
+          ? chooseSeenEncounter(SAFARI_RULES.finalIds, Math.random, state.owned, state.seen)
           : boss
             ? activeBossId()
             : pickEncounterId();

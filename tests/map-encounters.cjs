@@ -162,3 +162,54 @@ assert(typeShare('saffron-gym', ['エスパー']) > 0.999);
 console.log(
   'PASS regional focus ratios, early fire/electric access, reduced normal bias, dual-type habitats and unchanged power limits',
 );
+
+const weightContext = vm.runInContext(
+  '({weights:mapEncounterWeights,special:chooseSeenEncounter})',
+  ctx,
+);
+for (const mapId of g.order) {
+  const pool = g.pools[mapId],
+    snapshot = JSON.stringify(pool);
+  const seen = pool.filter((_, i) => i % 3 === 1).map(([id]) => id);
+  const owned = pool.filter((_, i) => i % 3 === 0).map(([id]) => id);
+  const weights = weightContext.weights(mapId, owned, seen);
+  let sum = 0,
+    total = weights.reduce((s, [, w]) => s + w, 0);
+  for (let i = 0; i < pool.length; i++) {
+    const [id, base] = pool[i],
+      factor = owned.includes(id) ? 0.6 : seen.includes(id) ? 2 : 1;
+    assert.equal(weights[i][1], base * factor);
+    assert.equal(
+      g.pick(mapId, () => (sum + weights[i][1] / 2) / total, owned, seen),
+      id,
+    );
+    sum += weights[i][1];
+  }
+  assert.equal(JSON.stringify(pool), snapshot);
+  const all = pool.map(([id]) => id);
+  for (const x of [0, 0.1, 0.5, 0.99999, 1])
+    assert.equal(
+      g.pick(mapId, () => x, [], all),
+      g.pick(mapId, () => x),
+    );
+  assert.equal(
+    JSON.stringify(weightContext.weights(mapId, owned, null)),
+    JSON.stringify(weightContext.weights(mapId, owned)),
+  );
+}
+// Uniform special pool [1,2,3] becomes [1,2,1], then returns to uniform on capture.
+assert.equal(
+  weightContext.special([1, 2, 3], () => 0.3, [], [2]),
+  2,
+);
+assert.equal(
+  weightContext.special([1, 2, 3], () => 0.3, [2], [2]),
+  1,
+);
+assert.equal(
+  weightContext.special([1, 2, 3], () => 0.99, [], [2]),
+  3,
+);
+console.log(
+  'PASS all30 seen/uncaught x2 + owned x0.6 weighted intervals, uniform-category preservation, null legacy state, capture removes boost and immutable pools',
+);
