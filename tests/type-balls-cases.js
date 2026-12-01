@@ -103,3 +103,30 @@ for (const id of ['viridian', 'pewter-city']) {
   );
 }
 check(!MAPS['pewter-gym'].squares, 'later maps unchanged');
+
+// じっくりの基礎補助は戦闘開始時のモードへ限定し、表示・各ボール上限へ渡す。
+for (const base of [0, 0.4, 0.445, 0.5, 0.6, 0.8, 1]) {
+  const expected = Math.max(0.65, Math.min(0.8, base + 0.2));
+  check(
+    thoughtfulCaptureBase(base, { thoughtfulMode: true }) === expected,
+    'thoughtful floor/bonus/cap',
+  );
+  for (const excluded of [
+    {},
+    { thoughtfulMode: false },
+    { thoughtfulMode: true, trainer: true },
+    { thoughtfulMode: true, safari: true },
+    { thoughtfulMode: true, tutorial: true },
+  ])
+    check(thoughtfulCaptureBase(base, excluded) === base, 'excluded encounter unchanged');
+  for (const ball of [
+    { cap: 0.8, bonus: 0 },
+    { cap: 0.95, bonus: 0.2 },
+    { cap: 0.99, bonus: 0.35 },
+    { cap: 1, bonus: 1 },
+  ])
+    check(
+      ballCatchChance(ball, expected, POKEDEX[0]) === Math.min(ball.cap, expected + ball.bonus),
+      'thoughtful respects ball caps',
+    );
+}

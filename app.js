@@ -1670,13 +1670,13 @@ function endBattle(win) {
     return;
   }
   render();
-  const base = Math.min(
-    0.8,
-    0.4 + Math.min(1, battle.damage / battle.total - 1) * 0.15 + maxCombo * 0.015,
+  const base = thoughtfulCaptureBase(
+    Math.min(0.8, 0.4 + Math.min(1, battle.damage / battle.total - 1) * 0.15 + maxCombo * 0.015),
+    battle,
   );
   battle.captureBase = base;
   result(
-    `<small>${cloudBoss ? 'にじのくものボス クリア！' : battle.boss ? '最深部クリア！' : 'CATCH CHANCE'}</small><h2>${battle.m.label}を捕まえよう！</h2><img src="${img(battle.m.id)}" alt="${battle.m.label}"><p>ボールをえらんで、上へスワイプ！<br>ためたパワー・最大コンボで確率アップ！</p>${masterDrop ? '<div class="capture-bonus"><img src="assets/master-ball.webp" alt="">マスターボール ×1 獲得！</div>' : ''}${ticket ? `<div class="capture-bonus"><img src="${RAINBOW_CONFIG.ticketImage}" alt="">虹のチケット ×1 獲得！</div>` : ''}<div class="ball-options">${BALLS.map((b) => `<button id="${b.id}" class="primary ball-choice" ${state[b.key] ? '' : 'disabled'}><img src="${b.image}" alt=""><span>${b.name}<small>成功 ${Math.round(ballCatchChance(b, base, battle.m, state) * 100)}%・残り ${state[b.key]}個</small></span></button>`).join('')}</div>${typeBallPickerButton(state)}<button id="skip">${cloudBoss ? '捕まえず 旅に戻る' : revisitClearReady() ? '見送って 行き先をえらぶ' : '見送る'}</button>`,
+    `<small>${cloudBoss ? 'にじのくものボス クリア！' : battle.boss ? '最深部クリア！' : 'CATCH CHANCE'}</small><h2>${battle.m.label}を捕まえよう！</h2><img src="${img(battle.m.id)}" alt="${battle.m.label}"><p>ボールをえらんで、上へスワイプ！<br>${battle.thoughtfulMode ? 'じっくりは つかまえやすいよ！' : 'ためたパワー・最大コンボで確率アップ！'}</p>${masterDrop ? '<div class="capture-bonus"><img src="assets/master-ball.webp" alt="">マスターボール ×1 獲得！</div>' : ''}${ticket ? `<div class="capture-bonus"><img src="${RAINBOW_CONFIG.ticketImage}" alt="">虹のチケット ×1 獲得！</div>` : ''}<div class="ball-options">${BALLS.map((b) => `<button id="${b.id}" class="primary ball-choice" ${state[b.key] ? '' : 'disabled'}><img src="${b.image}" alt=""><span>${b.name}<small>成功 ${Math.round(ballCatchChance(b, base, battle.m, state) * 100)}%・残り ${state[b.key]}個</small></span></button>`).join('')}</div>${typeBallPickerButton(state)}<button id="skip">${cloudBoss ? '捕まえず 旅に戻る' : revisitClearReady() ? '見送って 行き先をえらぶ' : '見送る'}</button>`,
   );
   BALLS.forEach((b) => {
     $('#' + b.id).onclick = () => catchMon(b.id, ballCatchChance(b, base, battle.m, state));

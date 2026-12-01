@@ -86,6 +86,22 @@ function ballCatchChance(ball, base, mon, stock = null) {
       (stock ? HallOfFameRules.captureBonus(stock) : 0),
   );
 }
+// 3手制はコンボを伸ばせないため、野生勝利時の基礎確率を一度だけ補う。
+const THOUGHTFUL_CAPTURE = Object.freeze({ bonus: 0.2, min: 0.65, cap: 0.8 });
+function thoughtfulCaptureBase(base, encounter) {
+  if (
+    !Number.isFinite(base) ||
+    !encounter?.thoughtfulMode ||
+    encounter.trainer ||
+    encounter.safari ||
+    encounter.tutorial
+  )
+    return base;
+  return Math.max(
+    THOUGHTFUL_CAPTURE.min,
+    Math.min(THOUGHTFUL_CAPTURE.cap, base + THOUGHTFUL_CAPTURE.bonus),
+  );
+}
 // 通常の表示確率は変えず、投球時の判定だけ補助する。保存フラグは追加しない。
 const BEGINNER_CAPTURE = Object.freeze({ bonus: 0.25, cap: 0.95 });
 function beginnerCaptureChance(chance, stock) {
