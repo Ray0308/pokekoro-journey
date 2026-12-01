@@ -94,14 +94,16 @@ const server = spawn('python', ['-m', 'http.server', '8898', '--bind', '127.0.0.
               Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 &&
               Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1,
             overflow: g.scrollWidth > g.clientWidth + 1,
-            plain: g.textContent,
+            plain: g.querySelector('.goal-words').textContent,
             boardBottom: b.bottom,
             boardWidth: b.width,
           };
         });
         assert.equal(layout.overlap, false, id + ' panel/board overlap');
         assert.equal(layout.overflow, false, id + ' goal overflow');
-        assert(!/[一-龯ぁ-ゖ]/.test(layout.plain), id + ' primary objective must be illustrated');
+        assert(/[0-9]/.test(layout.plain), id + ' must show the required number');
+        assert(/[ぁ-ゖ]/.test(layout.plain), id + ' must explain in hiragana');
+        assert(!/[一-龯]/.test(layout.plain), id + ' must not require kanji');
         assert(layout.boardWidth >= 170, id + ' board too small for a child');
         assert(layout.boardBottom <= viewport.height + 1, id + ' board remains visible');
         const snapshot = await p.evaluate(() => JSON.stringify(battle.thoughtful));
@@ -112,6 +114,19 @@ const server = spawn('python', ['-m', 'http.server', '8898', '--bind', '127.0.0.
           'demo spends no moves/gauge or reward',
         );
       }
+      await p.waitForFunction(() => !$('#thoughtful-panel').classList.contains('show-goal-demo'));
+      await p.evaluate(() => {
+        const plan = window.visualGoals.get('types2');
+        battle.thoughtful = plan;
+        ThoughtfulPuzzleRules.record(plan, 4, plan.pool[0]);
+        ThoughtfulPuzzleRules.record(plan, 4, plan.pool[1]);
+        PokekoroThoughtful.render();
+        fitBattle();
+      });
+      assert.match(await p.locator('.goal-words').innerText(), /ちがうマーク ×2/);
+      assert.match(await p.locator('.goal-progress').innerText(), /できた/);
+      assert.match(await p.locator('#thoughtful-choices').innerText(), /こうげき ×1.5/);
+      assert.match(await p.locator('#clock').innerText(), /あと1かい/);
       await p.screenshot({ path: `/tmp/thoughtful-visual-${viewport.width}.png` });
       // A permanent failure terminates after a bounded number of retries, with no request loop.
       await p.route('**/assets/pokemon/official-artwork/608.svg*', (route) => route.abort());
@@ -123,7 +138,7 @@ const server = spawn('python', ['-m', 'http.server', '8898', '--bind', '127.0.0.
       );
       assert.deepEqual(errors, []);
       console.log(
-        'PASS ten picture goals, actual board symbols, no text requirement, demo atomicity, 609 retry recovery and bounded permanent failure',
+        'PASS ten clear goals, actual board symbols, hiragana and numeric goals, demo atomicity, 609 retry recovery and bounded permanent failure',
         viewport,
       );
       await p.close();

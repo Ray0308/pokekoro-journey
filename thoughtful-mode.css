@@ -18,57 +18,133 @@
   line-height: 1.5;
 }
 #thoughtful-panel {
+  position: relative;
   order: 6;
   flex: 0 0 auto;
-  padding: 5px 7px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 5px;
+  padding: 6px 8px;
   border: 2px solid #97bba1;
   border-radius: 9px;
   background: #f1f7e5;
   color: #284838;
-  font-size: 12px;
 }
 #thoughtful-panel[hidden] {
   display: none;
 }
-.thoughtful-heading {
+#thoughtful-panel .thoughtful-heading {
+  grid-column: 2;
+  grid-row: 1;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 6px;
+  gap: 4px;
 }
-#thoughtful-hint {
-  min-width: 76px;
-  min-height: 44px;
-  padding: 4px;
-  font-size: 12px;
+#thoughtful-moves {
+  display: none;
+}
+#thoughtful-panel #thoughtful-demo,
+#thoughtful-panel #thoughtful-hint {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  width: 44px;
+  min-height: 48px;
+  padding: 2px;
+  font-size: 20px;
+  line-height: 24px;
+}
+#thoughtful-panel .thoughtful-heading small {
+  display: block;
+  font-size: 10px;
+  line-height: 14px;
+  white-space: nowrap;
 }
 #thoughtful-goal {
-  line-height: 1.45;
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 0;
+}
+.goal-recipe {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 26px;
+  font-size: 18px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.goal-recipe b {
+  font-weight: 800;
+}
+.goal-words p {
+  margin: 3px 0;
+  font-size: 13px;
+  line-height: 1.35;
+}
+.goal-progress {
+  display: inline-block;
+  font-size: 12px;
+  line-height: 18px;
+  color: #53664c;
+}
+.is-achieved .goal-progress {
+  background: #d4edbc;
+  color: #225e2d;
+  border-radius: 4px;
+  padding: 0 5px;
   font-weight: bold;
 }
 #thoughtful-choices {
+  grid-column: 1/3;
   display: flex;
   gap: 5px;
-  margin-top: 4px;
+}
+#thoughtful-choices button,
+#thoughtful-choices > span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 0;
+  padding: 3px 6px;
+  border: 1px solid #9eac8f;
+  border-radius: 7px;
+  background: #fff1c0;
+  color: #3f381d;
 }
 #thoughtful-choices button {
-  flex: 1;
+  flex: 1 1 0;
+  flex-direction: column;
   min-height: 44px;
-  padding: 4px;
-  font-size: 12px;
-  border: 2px solid #9eac8f;
-  border-radius: 7px;
+  gap: 1px;
 }
 #thoughtful-choices button[aria-pressed='true'] {
   background: #ffe49a;
-  border-color: #a77d27;
-  color: #3f381d;
+  border: 2px solid #a77d27;
 }
 #thoughtful-choices button:disabled {
   opacity: 1;
 }
+#thoughtful-choices small {
+  font-size: 10px;
+  line-height: 12px;
+}
+#thoughtful-choices strong {
+  font-size: 13px;
+  line-height: 18px;
+}
+#thoughtful-choices > span {
+  padding: 1px 7px;
+}
+#thoughtful-choices > span strong {
+  font-size: 12px;
+}
 #battle.thoughtful-battle .combo-track,
-#battle.thoughtful-battle .battleinfo {
+#battle.thoughtful-battle .battleinfo,
+#battle.thoughtful-battle #battle-turn-status {
   display: none;
 }
 #battle.thoughtful-battle.in-skill-break #thoughtful-panel {
@@ -78,117 +154,27 @@
   min-width: 76px;
   white-space: nowrap;
 }
-@media (max-height: 650px) {
-  #thoughtful-panel {
-    font-size: 11px;
-    padding: 2px 5px;
-  }
-  .thoughtful-heading strong {
-    font-size: 11px;
-  }
-  #thoughtful-choices {
-    margin-top: 1px;
-  }
+/* 絵は補助のお手本として、ラベルと数字の説明を添えて表示する。 */
+.goal-demo-picture {
+  display: none;
 }
-@media (min-width: 600px) and (max-height: 450px) {
-  #thoughtful-panel {
-    grid-column: 1;
-    font-size: 11px;
-  }
-}
-
-#thoughtful-choices > span {
-  display: block;
-  padding: 3px 6px;
-  border-radius: 5px;
-  color: #57471f;
-  background: #fff0b9;
-  font-size: 11px;
-}
-@media (max-height: 450px) and (min-width: 600px) {
-  #battle.thoughtful-battle:not(.in-skill-break) {
-    grid-template-rows: 28px 80px 42px 12px 25px minmax(0, 1fr);
-    gap: 3px 12px;
-    align-content: stretch;
-  }
-  #battle.thoughtful-battle .battlehead {
-    grid-row: 1;
-  }
-  #battle.thoughtful-battle .enemy {
-    grid-row: 2;
-    min-height: 76px;
-  }
-  #battle.thoughtful-battle #battle-party {
-    grid-row: 3;
-  }
-  #battle.thoughtful-battle #battle-turn-status {
-    grid-row: 4;
-  }
-  #battle.thoughtful-battle .attack-charge {
-    grid-row: 5;
-    min-height: 25px;
-    height: 25px;
-    padding: 2px 6px;
-  }
-  #battle.thoughtful-battle #thoughtful-panel {
-    grid-column: 1;
-    grid-row: 6;
-    align-self: start;
-  }
-  #battle.thoughtful-battle .weakness-tip,
-  #battle.thoughtful-battle .time-track,
-  #battle.thoughtful-battle .puzzle-instruction {
-    display: none;
-  }
-  #battle.thoughtful-battle .puzzle-stage {
-    grid-row: 1 / 7;
-    align-self: center;
-    margin-top: 0;
-  }
-}
-
-@media (min-height: 451px), (max-width: 599px) {
-  #battle.thoughtful-battle:not(.in-skill-break) .enemy {
-    min-height: clamp(96px, 18dvh, 150px);
-  }
-}
-/* 文字を読まずに、盤面と同じ色・記号・線とチェックで分かるお題。 */
-#thoughtful-demo {
-  min-width: 56px;
-  min-height: 44px;
-  padding: 4px;
-  font-size: 17px;
-}
-#thoughtful-moves {
+.show-goal-demo .goal-demo-picture {
   display: flex;
-  align-items: center;
-  gap: 5px;
-}
-.thoughtful-hand {
-  display: grid;
-  place-items: center;
-  width: 22px;
-  height: 22px;
-  border: 2px solid #42664e;
-  border-radius: 50%;
-  background: #ffe492;
-  color: #3d643d;
-}
-.hand-used {
-  background: #4e8765;
-  color: white;
-}
-.thoughtful-attack {
-  font-size: 19px;
-  white-space: nowrap;
-}
-#thoughtful-goal {
-  display: flex;
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 5px;
-  min-height: 42px;
-  padding: 3px 0;
+  gap: 4px;
+  pointer-events: none;
+  background: #f1f7e5f5;
+  border: 2px solid #b6a471;
+  border-radius: 7px;
+}
+.goal-demo-picture > small {
+  font-size: 13px;
+  font-weight: bold;
 }
 .goal-picture {
   display: flex;
@@ -196,14 +182,15 @@
   justify-content: center;
   gap: 4px;
   flex-wrap: wrap;
+  min-width: 0;
 }
 .goal-chain {
-  display: inline-flex;
   position: relative;
+  display: inline-flex;
   gap: 2px;
   padding: 3px;
-  border-radius: 6px;
   border: 2px dashed #8d998b;
+  border-radius: 6px;
   background: linear-gradient(transparent 42%, #a0ae9b 42% 58%, transparent 58%);
 }
 .goal-chain b {
@@ -217,6 +204,7 @@
 .goal-gem {
   display: inline-block;
   position: relative;
+  flex: 0 0 auto;
   width: 23px;
   height: 23px;
   border: 1px solid #fffdf1;
@@ -250,115 +238,36 @@
 .goal-stars {
   display: grid;
   grid-template-columns: repeat(6, 1fr);
-  gap: 0 4px;
+  gap: 0 3px;
 }
 .goal-stars i {
   font-style: normal;
   color: #a5b3a1;
-  font-size: 22px;
-  line-height: 22px;
+  font-size: 19px;
+  line-height: 20px;
 }
 .goal-stars .filled {
   color: #d99a14;
   text-shadow: 0 1px #735513;
 }
 .goal-award {
-  font-size: 28px;
+  font-size: 23px;
   color: #9aa990;
 }
 .goal-different,
 .goal-alternate {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 6px;
 }
 .goal-separator {
   font-size: 15px;
   color: #56725b;
 }
-#thoughtful-choices button,
-#thoughtful-choices > span {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 6px;
-}
-#thoughtful-choices [aria-hidden] {
-  font-size: 22px;
-}
-#thoughtful-choices small {
-  font-size: 11px;
-}
-#thoughtful-choices > span {
-  padding: 1px 7px;
-}
-#thoughtful-choices > span [aria-hidden] {
-  font-size: 19px;
-}
-#thoughtful-panel:has([data-goal-kind='grow']) .goal-gem {
-  width: 17px;
-  height: 20px;
-}
-#thoughtful-panel:has([data-goal-kind='grow']) .goal-picture {
-  gap: 2px;
-}
-#thoughtful-panel:has([data-goal-kind='grow']) .goal-chain {
-  padding: 1px;
-  gap: 1px;
-}
-.show-goal-demo .goal-chain .goal-gem,
-.show-goal-demo .goal-different .goal-gem,
-.show-goal-demo .goal-alternate .goal-gem {
-  animation: goal-demo 1.2s ease-in-out 2;
-}
-.show-goal-demo .goal-gem:nth-child(2) {
-  animation-delay: 0.15s;
-}
-.show-goal-demo .goal-gem:nth-child(3) {
-  animation-delay: 0.3s;
-}
-.show-goal-demo .goal-gem:nth-child(4) {
-  animation-delay: 0.45s;
-}
-.show-goal-demo .goal-gem:nth-child(5) {
-  animation-delay: 0.6s;
-}
-.show-goal-demo .goal-stars i {
-  animation: goal-demo 1.2s ease-in-out 2;
-}
-@keyframes goal-demo {
-  50% {
-    outline: 3px solid #f3bb3a;
-    transform: translateY(-3px);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .show-goal-demo .goal-gem,
-  .show-goal-demo .goal-stars i {
-    animation: none !important;
-    outline: 3px solid #dbac27;
-  }
-}
-@media (max-width: 350px) {
-  .goal-gem {
-    width: 20px;
-    height: 22px;
-  }
-  .goal-award {
-    font-size: 23px;
-  }
-  .goal-different,
-  .goal-alternate {
-    gap: 8px;
-  }
-  #thoughtful-hint {
-    min-width: 65px;
-  }
-}
 .show-goal-demo .goal-chain::after {
   content: '👆';
   position: absolute;
-  top: 15px;
+  top: 12px;
   left: 0;
   z-index: 3;
   font-size: 27px;
@@ -377,106 +286,71 @@
     animation: none;
   }
 }
-#thoughtful-choices small {
-  display: none;
+@media (max-width: 350px) {
+  .goal-recipe {
+    font-size: 16px;
+  }
+  .goal-words p {
+    font-size: 12px;
+  }
+  #thoughtful-panel {
+    padding: 4px 5px;
+    gap: 4px;
+  }
+  #thoughtful-panel .goal-gem {
+    width: 20px;
+    height: 22px;
+  }
+  #thoughtful-choices strong {
+    font-size: 12px;
+  }
 }
-#thoughtful-choices [aria-hidden] {
-  font-size: 20px;
-  white-space: nowrap;
-}
-#thoughtful-choices button {
-  min-width: 0;
-  min-height: 44px;
-  flex: 1 1 0;
-  padding: 2px;
-}
-#thoughtful-goal {
-  min-height: 38px;
-  padding: 2px 0;
-}
-#battle.thoughtful-battle #battle-turn-status {
-  display: none;
-}
-#thoughtful-panel:has([data-goal-kind='grow']) .goal-gem {
-  width: 16px;
-  height: 21px;
+@media (min-height: 451px), (max-width: 599px) {
+  #battle.thoughtful-battle:not(.in-skill-break) .enemy {
+    min-height: clamp(96px, 18dvh, 150px);
+  }
 }
 @media (max-height: 450px) and (min-width: 600px) {
   #battle.thoughtful-battle:not(.in-skill-break) {
     grid-template-rows: 28px 80px 42px 0 25px minmax(0, 1fr);
+    gap: 3px 12px;
+    align-content: stretch;
   }
-}
-#thoughtful-panel {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 4px;
-}
-#thoughtful-panel[hidden] {
-  display: none;
-}
-#thoughtful-panel .thoughtful-heading {
-  grid-column: 2;
-  grid-row: 1;
-  gap: 4px;
-}
-#thoughtful-panel #thoughtful-moves {
-  display: none;
-}
-#thoughtful-panel #thoughtful-goal {
-  grid-column: 1;
-  grid-row: 1;
-  min-width: 0;
-}
-#thoughtful-panel #thoughtful-choices {
-  grid-column: 1/3;
-  margin-top: 0;
-}
-#thoughtful-panel #thoughtful-demo,
-#thoughtful-panel #thoughtful-hint {
-  min-width: 44px;
-  width: 44px;
-  height: 44px;
-  padding: 3px;
-  font-size: 23px;
-}
-#thoughtful-panel .goal-different,
-#thoughtful-panel .goal-alternate {
-  gap: 5px;
-}
-#thoughtful-panel:has([data-goal-kind='grow']) #thoughtful-goal {
-  grid-column: 1/3;
-  grid-row: 2;
-}
-#thoughtful-panel:has([data-goal-kind='grow']) #thoughtful-choices {
-  grid-row: 3;
-}
-#thoughtful-panel:has([data-goal-kind='grow']) #thoughtful-moves {
-  display: flex;
-}
-#thoughtful-panel:has([data-goal-kind='grow']) .thoughtful-heading {
-  grid-column: 1/3;
-  justify-content: flex-end;
-}
-#thoughtful-panel:has([data-goal-kind='grow']) #thoughtful-moves {
-  margin-right: auto;
-}
-#thoughtful-panel .goal-stars {
-  gap: 0 1px;
-}
-#thoughtful-panel .goal-stars i {
-  font-size: 19px;
-  line-height: 20px;
-}
-#thoughtful-panel .goal-picture {
-  min-width: 0;
-}
-#thoughtful-panel .goal-award {
-  flex: 0 0 23px;
-  font-size: 23px;
-}
-@media (max-height: 450px) and (min-width: 600px) {
-  #thoughtful-panel .goal-gem {
-    width: 20px;
-    height: 22px;
+  #battle.thoughtful-battle .battlehead {
+    grid-row: 1;
+  }
+  #battle.thoughtful-battle .enemy {
+    grid-row: 2;
+    min-height: 76px;
+  }
+  #battle.thoughtful-battle #battle-party {
+    grid-row: 3;
+  }
+  #battle.thoughtful-battle .attack-charge {
+    grid-row: 5;
+    min-height: 25px;
+    height: 25px;
+    padding: 2px 6px;
+  }
+  #battle.thoughtful-battle #thoughtful-panel {
+    grid-column: 1;
+    grid-row: 6;
+    align-self: start;
+  }
+  #battle.thoughtful-battle .weakness-tip,
+  #battle.thoughtful-battle .time-track,
+  #battle.thoughtful-battle .puzzle-instruction {
+    display: none;
+  }
+  #battle.thoughtful-battle .puzzle-stage {
+    grid-row: 1/7;
+    align-self: center;
+    margin-top: 0;
+  }
+  #thoughtful-panel .goal-recipe {
+    font-size: 16px;
+  }
+  #thoughtful-panel .goal-words p {
+    font-size: 12px;
   }
 }

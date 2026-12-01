@@ -27,7 +27,7 @@
   panel.hidden = true;
   panel.setAttribute('aria-label', 'えで みる おだい');
   panel.innerHTML =
-    '<div class="thoughtful-heading"><div id="thoughtful-moves" aria-label="のこりの て"></div><button id="thoughtful-demo" type="button" aria-label="おだいの おてほん">👆</button><button id="thoughtful-hint" type="button">💡</button></div><div id="thoughtful-goal" role="status" aria-live="polite"></div><div id="thoughtful-choices" aria-label="ごほうび"></div>';
+    '<div class="thoughtful-heading"><div id="thoughtful-moves" aria-label="のこりの て"></div><button id="thoughtful-demo" type="button" aria-label="おだいの おてほん">👆<small>おてほん</small></button><button id="thoughtful-hint" type="button">💡<small>ヒント</small></button></div><div id="thoughtful-goal" role="status" aria-live="polite"></div><div id="thoughtful-choices" aria-label="ごほうび"></div>';
   $('.puzzle-stage').before(panel);
   const active = () => !!battle?.thoughtfulMode;
   function init(current) {
@@ -107,6 +107,62 @@
     }
     return `<span class="goal-picture" data-goal-kind="${goal.kind}" aria-hidden="true">${picture}</span><span class="goal-award" aria-hidden="true">${rules.achieved(plan) ? '🌟' : '☆'}</span>`;
   }
+  const hiragana = (text) =>
+    text.replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60));
+  function goalWords(plan) {
+    const g = plan.goal,
+      type = hiragana(types[g.type] || 'マーク');
+    switch (g.kind) {
+      case 'target':
+        return {
+          recipe: `${gem(g.type)}<b>×${g.target}</b>`,
+          detail: `${type}を ${g.target}こ つなごう`,
+          unit: 'こ',
+        };
+      case 'repeat':
+        return {
+          recipe: `${gem(g.type)}<b>×3 を 2かい</b>`,
+          detail: `${type}を 2かい つなごう`,
+          unit: 'かい',
+        };
+      case 'longTwice':
+        return {
+          recipe: '<b>4こつなぐ ×2かい</b>',
+          detail: '4こいじょうを 2かい',
+          unit: 'かい',
+        };
+      case 'total':
+        return {
+          recipe: `<b>ぜんぶで ${g.target}こ</b>`,
+          detail: `3かいで ${g.target}こ けそう`,
+          unit: 'こ',
+        };
+      case 'types':
+        return {
+          recipe: `<b>ちがうマーク ×${g.target}</b>`,
+          detail: `${g.target}しゅるい つなごう`,
+          unit: 'しゅるい',
+        };
+      case 'grow':
+        return {
+          recipe: '<b>3こ → 4こ → 5こ</b>',
+          detail: plan.used < 3 ? `つぎは ${plan.used + 3}こ つなごう` : 'この じゅんに つなごう',
+          unit: 'かい',
+        };
+      case 'alternate':
+        return {
+          recipe: '<b>べつのマークで 3かい</b>',
+          detail: 'まいかい べつのマーク',
+          unit: 'かい',
+        };
+      default:
+        return {
+          recipe: `<b>すきなマーク ×${g.target}</b>`,
+          detail: `おなじ マークを ${g.target}こ つなごう`,
+          unit: 'こ',
+        };
+    }
+  }
   function stopDemo() {
     clearTimeout(demoTimer);
     panel.classList.remove('show-goal-demo');
@@ -126,7 +182,7 @@
       $('#sound-toggle').getAttribute('aria-pressed') !== 'false' &&
       (window.PokekoroAudioMix?.get('se') ?? 1) > 0
     ) {
-      speech = new SpeechSynthesisUtterance(battle.thoughtful.goal.label);
+      speech = new SpeechSynthesisUtterance(goalWords(battle.thoughtful).detail);
       speech.lang = 'ja-JP';
       speech.rate = 0.8;
       speech.volume = window.PokekoroAudioMix?.get('se') ?? 1;
@@ -149,7 +205,7 @@
     const plan = battle.thoughtful;
     if (!plan) return;
     const count = rules.config.moves - plan.used;
-    $('#clock').textContent = '●'.repeat(count) + '○'.repeat(3 - count);
+    $('#clock').textContent = `あと${count}かい`;
     $('#clock').setAttribute('aria-label', `あと${count}かい`);
     $('#timebar').style.width = `${(count / rules.config.moves) * 100}%`;
     $('#thoughtful-moves').innerHTML =
@@ -160,8 +216,10 @@
       ).join('') + '<span class="thoughtful-attack" aria-hidden="true">➜ ⚔</span>';
     $('#thoughtful-moves').setAttribute('aria-label', `あと ${count}かい つなぐと こうげき`);
     const goal = $('#thoughtful-goal');
-    goal.innerHTML = goalPicture(plan);
-    goal.setAttribute('aria-label', plan.goal.label + (rules.achieved(plan) ? '。できた！' : ''));
+    const words = goalWords(plan),
+      progress = Math.min(plan.goal.target, rules.progress(plan));
+    goal.innerHTML = `<div class="goal-words"><div class="goal-recipe">${words.recipe}</div><p>${words.detail}</p><span class="goal-progress">${rules.achieved(plan) ? '✓ できた！' : `いま ${progress}/${plan.goal.target}${words.unit}`}</span></div><div class="goal-demo-picture"><small>おてほん</small>${goalPicture(plan)}</div>`;
+    goal.setAttribute('aria-label', words.detail + (rules.achieved(plan) ? '。できた！' : ''));
     goal.classList.toggle('is-achieved', rules.achieved(plan));
     const choices = $('#thoughtful-choices');
     choices.replaceChildren();
@@ -170,8 +228,8 @@
       if (plan.boss) button.type = 'button';
       button.innerHTML =
         choice === 'power'
-          ? '<span aria-hidden="true">🎁 ➜ ⚔⬆</span><small>つよく</small>'
-          : '<span aria-hidden="true">🎁 ➜ ⚡⚡⚡</span><small>わざ</small>';
+          ? '<small>ごほうび</small><strong>こうげき ×1.5</strong>'
+          : '<small>ごほうび</small><strong>みんなの わざ ＋4</strong>';
       button.setAttribute(
         'aria-label',
         choice === 'power' ? 'ごほうび：こうげきが つよくなる' : 'ごほうび：なかまの わざが たまる',
@@ -195,7 +253,7 @@
     render();
     if (!active()) return;
     $('#ready-overlay').innerHTML =
-      '<strong aria-hidden="true">● ● ● ➜ ⚔</strong><span>ゆっくり つないでね</span>';
+      '<strong>3かい つないで<br>こうげき！</strong><span>ゆっくり かんがえてね</span>';
     $('#puzzle-tip').textContent = 'ゆっくり つないでね';
     $('#start').textContent = '▶ はじめる';
   }
